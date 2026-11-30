@@ -17,6 +17,13 @@ describe("RulesEngine", () => {
     const later = 20 * 60; // 60 s later at 20 Hz
     expect(r.ingest([{ t: later, robot: 1, kind: "R6" }, { t: later, robot: 1, kind: "R5", peer: 0 }])).toHaveLength(1);
   });
+  it("no false positives from 2 minutes of pure fleet noise", () => {
+    const w = new World({ seed: 3 });
+    const r = new RulesEngine();
+    let fp = 0;
+    for (let t = 0; t < 120 * 20; t++) { w.step(); fp += r.ingest(w.drainTelemetry()).length; }
+    expect(fp).toBe(0);
+  });
   it("isolated noise does not trigger", () => {
     const r = new RulesEngine();
     const ev = Array.from({ length: 5 }, (_, k) => ({ t: k * 20 * 30, robot: 9, kind: "R7" as const }));
@@ -24,9 +31,9 @@ describe("RulesEngine", () => {
   });
   it("R4 flags a rate spike only after warmup, and spikes do not poison the baseline", () => {
     const r = new RulesEngine({ ...DEFAULT_RULES, threshold: 1 });
-    const base = Array.from({ length: 8 }, (_, k) => ({ t: k * 20, robot: 3, kind: "rate" as const, value: 2 + (k % 2) }));
+    const base = Array.from({ length: 24 }, (_, k) => ({ t: k * 20, robot: 3, kind: "rate" as const, value: 2 + (k % 2) }));
     expect(r.ingest(base)).toHaveLength(0);
-    expect(r.ingest([{ t: 200, robot: 3, kind: "rate", value: 14 }])).toHaveLength(1);
+    expect(r.ingest([{ t: 600, robot: 3, kind: "rate", value: 14 }])).toHaveLength(1);
   });
 });
 
@@ -61,8 +68,9 @@ describe("A/B: immune vs unprotected (same seeds)", () => {
   function run(seed: number, immune: boolean) {
     const w = new World({ seed }, { immune });
     const s = immune ? new OfflineSentinel(w) : null;
-    for (let t = 0; t < 60 * 20; t++) {
-      if (t === 40) w.compromise(0);
+    // baseline warms for 30 s before the compromise, as in the long-running live fleet
+    for (let t = 0; t < 90 * 20; t++) {
+      if (t === 600) w.compromise(0);
       w.step();
       if (s) s.tick(); else w.drainTelemetry();
     }
@@ -79,7 +87,7 @@ describe("A/B: immune vs unprotected (same seeds)", () => {
     expect(median(im.map((w) => w.everInfected))).toBeLessThan(12);
   });
   it("default demo seed tells the story: visible spread, then containment", () => {
-    const w = run(14, true);
+    const w = run(1, true);
     expect(w.everInfected).toBeGreaterThanOrEqual(3);
     expect(w.timeToContainment).not.toBeNull();
     expect(w.counts().lost).toBe(0);

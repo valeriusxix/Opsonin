@@ -11,12 +11,23 @@
   },
   "scripts": {
     "test": "vitest run",
-    "typecheck": "tsc --noEmit -p ."
+    "typecheck": "tsc --noEmit -p .",
+    "start": "tsx src/server/main.ts",
+    "dev": "tsx --env-file=../../.env src/server/main.ts",
+    "dev:release": "ROLE=release tsx --env-file=../../.env src/server/main.ts"
   },
   "dependencies": {
-    "@opsonin/sim": "workspace:*"
+    "@cosmjs/stargate": "0.39.0",
+    "@opsonin/sim": "workspace:*",
+    "@qorechain/evm": "0.14.0",
+    "@qorechain/sdk": "0.14.0",
+    "tsx": "^4.23.15",
+    "viem": "2.58.6",
+    "ws": "^8.23.1"
   },
   "devDependencies": {
+    "@types/node": "^26.6.6",
+    "@types/ws": "^8.18.2",
     "typescript": "^7.0.2",
     "vitest": "^5.1.1"
   }

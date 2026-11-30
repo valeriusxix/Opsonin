@@ -33,8 +33,8 @@ export const DEFAULT_RULES: RulesConfig = {
   threshold: 4,
   rearm: 1,
   halfLifeSec: 6,
-  rateZ: 3,
-  rateWarmup: 5,
+  rateZ: 4,
+  rateWarmup: 20,
 };
 
 export type Proposal = { robot: number; score: number; hits: Partial<Record<Rule, number>>; t: number };

@@ -53,7 +53,7 @@ export type Config = {
 };
 
 export const DEFAULTS: Config = {
-  seed: 14,
+  seed: 1,
   robots: 60,
   cols: 12,
   rows: 8,
@@ -177,6 +177,15 @@ export class World {
   /** Owner release (after PQ-signed release confirms): robot is re-imaged and returns healthy. */
   release(ids: number[]) {
     for (const i of ids) if (this.state[i] === S.Quarantined) { this.set(i, S.Healthy); this.gen[i] = -1; }
+  }
+
+  /** Live demo upkeep: operators repair robots lost for longer than `afterSec`. Returns repaired ids. */
+  repairLost(afterSec: number): number[] {
+    const out: number[] = [];
+    for (let i = 0; i < this.n; i++) {
+      if (this.state[i] === S.Lost && (this.tick - this.since[i]!) / this.cfg.hz >= afterSec) { this.set(i, S.Healthy); this.gen[i] = -1; out.push(i); }
+    }
+    return out;
   }
 
   /** Telemetry produced since the last drain. */
