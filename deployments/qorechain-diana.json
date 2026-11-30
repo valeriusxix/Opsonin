@@ -1,0 +1,31 @@
+{
+  "network": "qorechain-diana",
+  "evmChainId": 9800,
+  "fleetId": "fleet-1",
+  "robotIdScheme": "keccak256(utf8('opsonin:' + fleetId + ':r-' + zeroPad3(i)))",
+  "robots": 300,
+  "FleetRegistry": "0x5a69a9e6e5577ee42dd74d9f8a00714319d11f78",
+  "owner": {
+    "cosmos": "qor192xrlfhng0l36pdz5jjud3x25lde3g5xksvyxe",
+    "evm": "0x2A8C3fA6f343ff1D05A2A4a5c6c4Caa7dB98a286"
+  },
+  "sentinel": {
+    "cosmos": "qor17f0njzu3j9tskqrhtyum2u8y30gntq6y2rwsyy",
+    "evm": "0xF25f390B9191570b00775939B570E48BD1358344"
+  },
+  "cap": {
+    "maxQuarantinePerWindow": 20,
+    "windowBlocks": 60
+  },
+  "txs": {
+    "openUnscopedWindow": "B461BB3173814711B8E9D85241D0F6C8777B80E31C8CB35B5758503361E8622A",
+    "deploy": "0xf2e7ca4c049fbac1e80660432df9b7f16d82310108e513e1783419d1c6653faf",
+    "enroll": [
+      "0x2786c56a85f41765c277b9640f53f36a0b32669e0b57aa8c9eea0205e3111b3a",
+      "0x9e14a01c7fee298918883a3366bc4fb37e4fa1c302256eed9287cd032e6728e3",
+      "0x816f1154c938d8aa315b1822e8e452b9e8481898989e8583e51c956a9285544d"
+    ]
+  },
+  "deployedBlock": "11048602",
+  "deployedAt": "2026-11-30T20:46:19.085Z"
+}
