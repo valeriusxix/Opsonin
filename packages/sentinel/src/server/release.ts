@@ -98,7 +98,7 @@ export class ReleaseService {
     });
   }
 
-  startAutoHeal(everyMs = 4 * 60_000) {
+  startAutoHeal(everyMs = 90_000) {
     setInterval(async () => {
       try {
         const all = [...Array(this.cfg.robots).keys()];

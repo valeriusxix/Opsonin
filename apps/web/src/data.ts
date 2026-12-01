@@ -96,6 +96,12 @@ async function post(path: string, robots: number[]) {
 
 // ------------------------------------------------------------------- sim
 
+/** ?speed=2..4 fast-forwards the simulation (labelled in the badge). */
+export function simSpeed() {
+  const s = Number(new URLSearchParams(location.search).get("speed") ?? 1);
+  return Number.isFinite(s) ? Math.max(1, Math.min(4, Math.round(s))) : 1;
+}
+
 function startSim() {
   worker?.terminate();
   worker = new Worker(new URL("./sim.worker.ts", import.meta.url), { type: "module" });
@@ -117,7 +123,7 @@ function startSim() {
     else if (m.type === "refused") st.say(m.reason);
     else if (m.type === "released") st.pushTx({ key: `simrel-${Date.now()}`, kind: "release", robots: m.robots, status: "local", note: "simulation: local release", at: Date.now() });
   };
-  worker.postMessage({ type: "start", seed: 1, robots: 60 });
+  worker.postMessage({ type: "start", seed: 1, robots: 60, speed: simSpeed() });
 }
 
 // --------------------------------------------------------------- actions

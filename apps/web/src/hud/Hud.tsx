@@ -1,6 +1,6 @@
 import { useStore, type TxEntry } from "../store.ts";
 import { STATE_TEXT, STATE_GLYPH, ST, robotLabel, short, txUrl, REGISTRY, REPO_URL } from "../config.ts";
-import { compromise, release, attack, escalate, setMode, setView } from "../data.ts";
+import { compromise, release, attack, escalate, setMode, setView, simSpeed } from "../data.ts";
 import { frame } from "../store.ts";
 
 const stateColor = ["text-cyan", "text-amber", "text-magenta", "text-membrane", "text-membrane", "text-mute"];
@@ -21,7 +21,7 @@ export function Header() {
         <button className={`btn !min-h-[36px] !border-0 ${mode === "sim" ? "!bg-[#13303a]" : "!bg-transparent"}`} aria-pressed={mode === "sim"} onClick={() => setMode("sim")}>Simulation</button>
       </div>
       <span className={`badge ${live ? (chain === "degraded" ? "text-amber" : "text-membrane") : "text-amber"}`} aria-live="polite">
-        {mode === "sim" ? "◌ offline simulation · no txs" : conn === "online" ? (chain === "degraded" ? "▲ chain degraded" : "● qorechain-diana live") : conn === "connecting" ? "… connecting" : "✕ offline"}
+        {mode === "sim" ? `◌ offline simulation · no txs${simSpeed() > 1 ? ` · ${simSpeed()}× speed` : ""}` : conn === "online" ? (chain === "degraded" ? "▲ chain degraded" : "● qorechain-diana live") : conn === "connecting" ? "… connecting" : "✕ offline"}
       </span>
     </div>
   );

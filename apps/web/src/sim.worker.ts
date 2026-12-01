@@ -9,7 +9,7 @@ import { World } from "@opsonin/sim";
 import { OfflineSentinel } from "@opsonin/sentinel";
 
 type In =
-  | { type: "start"; seed: number; robots: number }
+  | { type: "start"; seed: number; robots: number; speed?: number }
   | { type: "compromise"; robot?: number }
   | { type: "release"; robots: number[] }
   | { type: "pause"; paused: boolean };
@@ -18,7 +18,7 @@ let immune: World, unprotected: World, sentinel: OfflineSentinel;
 let timer: ReturnType<typeof setInterval> | undefined;
 let paused = false;
 
-function start(seed: number, robots: number) {
+function start(seed: number, robots: number, speed = 1) {
   immune = new World({ seed, robots }, { immune: true });
   unprotected = new World({ seed, robots }, { immune: false });
   sentinel = new OfflineSentinel(immune, {
@@ -36,24 +36,26 @@ function start(seed: number, robots: number) {
   let k = 0;
   timer = setInterval(() => {
     if (paused) return;
-    immune.step();
-    sentinel.tick();
-    unprotected.step();
-    unprotected.drainTelemetry();
-    k++;
+    for (let s = 0; s < speed; s++) {
+      immune.step();
+      sentinel.tick();
+      unprotected.step();
+      unprotected.drainTelemetry();
+      k++;
+    }
     // 20 Hz frames for both worlds (60 robots: ~1.5 KB per message)
     postMessage({
       type: "frame",
       immune: { pos: immune.pos.slice(), yaw: immune.yaw.slice(), state: immune.state.slice(), counts: immune.counts() },
       unprotected: { pos: unprotected.pos.slice(), yaw: unprotected.yaw.slice(), state: unprotected.state.slice(), counts: unprotected.counts() },
-      sample: k % 10 === 0,
+      sample: k % 10 < speed,
     });
   }, 1000 / immune.cfg.hz);
 }
 
 self.onmessage = (ev: MessageEvent<In>) => {
   const m = ev.data;
-  if (m.type === "start") start(m.seed, m.robots);
+  if (m.type === "start") start(m.seed, m.robots, Math.max(1, Math.min(4, Math.round(m.speed ?? 1))));
   else if (m.type === "pause") paused = m.paused;
   else if (m.type === "compromise") {
     // Same patient zero in both worlds keeps the A/B comparison fair.

@@ -29,10 +29,10 @@ async function caption(title, sub = "") {
 const click = (name) => page.getByRole("button", { name }).first().click();
 
 // 0:00 hook: unprotected world
-await page.goto(`${base}/?mode=sim`, { waitUntil: "networkidle" });
+await page.goto(`${base}/?mode=sim&speed=3`, { waitUntil: "networkidle" });
 await wait(1.5);
 await click(/View: Immune/);
-await caption("One robot is compromised.", "Unprotected fleet: a worm spreads robot to robot over proximity and shared topics.");
+await caption("One robot is compromised.", "Unprotected fleet (simulation, 3× speed): a worm spreads robot to robot over proximity and shared topics.");
 await click(/Compromise/);
 await wait(19);
 await caption("Without an immune system, the fleet is lost.", "Same seed, same patient zero. Watch the magenta curve.");
