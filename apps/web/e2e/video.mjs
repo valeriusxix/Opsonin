@@ -4,7 +4,7 @@ import { chromium } from "@playwright/test";
 import { mkdirSync, readdirSync, renameSync } from "node:fs";
 import { join } from "node:path";
 
-const base = process.argv[2] ?? "https://web-production-168263c2.up.railway.app";
+const base = process.argv[2] ?? "https://opsonin.up.railway.app";
 const outDir = process.argv[3] ?? "media";
 mkdirSync(outDir, { recursive: true });
 const browser = await chromium.launch({ args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] });
@@ -68,7 +68,7 @@ await page.screenshot({ path: join(outDir, "featured-live.png") });
 // 2:05 limits + end card
 await caption("Honest limits", "Simulated robots · author-modelled worm (no exploit code) · testnet only · chain not in the real-time loop");
 await wait(9);
-await caption("Opsonin: an immune system for robot fleets", "github.com/valeriusxix/Opsonin · web-production-168263c2.up.railway.app");
+await caption("Opsonin: an immune system for robot fleets", "github.com/valeriusxix/Opsonin · opsonin.up.railway.app");
 await wait(8);
 await ctx.close();
 await browser.close();

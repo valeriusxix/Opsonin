@@ -3,7 +3,7 @@
 **An immune system for robot fleets, on QoreChain.**
 *A stolen key can only stop robots. Only a post-quantum key can bring them back.*
 
-**Live demo: https://web-production-168263c2.up.railway.app** (phone and desktop) · Track: **Post-Quantum AI Agents** · Testnet: `qorechain-diana` · License: Apache-2.0
+**Live demo: https://opsonin.up.railway.app** (phone and desktop) · Track: **Post-Quantum AI Agents** · Testnet: `qorechain-diana` · License: Apache-2.0
 
 A worm spreads through a simulated warehouse fleet. A rules-based sentinel agent watches telemetry and quarantines infected robots with real, rate-capped transactions to an on-chain `FleetRegistry`. Quarantine is **restrict-only**: a classical key is enough to *stop* a robot. **Release** needs the fleet owner's **ML-DSA-87** signature, checked on chain by the `pqcVerify` precompile. A thief holding the owner's classical key is refused.
 
