@@ -295,4 +295,58 @@ contract FleetRegistryTest is Test {
         reg.release(_one(0), deadline, sig);
         emit log_named_uint("release gas (mocked precompile, real calldata sizes)", g - gasleft());
     }
+
+    // ------------------------------------------------ QCAI Stage 1 responses (docs/AUDIT.md)
+
+    /// QCAI #1 (HIGH) / #3 (LOW): ownerNonce moves ONLY after a valid ML-DSA-87 signature.
+    function test_qcai1_nonceOnlyIncrementsOnValidSignature() public {
+        _quarantine(0);
+        bytes memory bad = _filled(4627, 0x23);
+        for (uint256 k; k < 3; ++k) {
+            vm.expectRevert(FleetRegistry.BadPqSignature.selector);
+            vm.prank(thief);
+            reg.release(_one(0), deadline, bad);
+        }
+        vm.expectRevert(FleetRegistry.BadPqSignature.selector);
+        reg.setSentinel(thief, deadline, bad);
+        vm.expectRevert(FleetRegistry.BadPqSignature.selector);
+        reg.setCap(1000, 1, deadline, bad);
+        assertEq(reg.ownerNonce(), 0, "failed PQ checks must not consume the nonce");
+        vm.prank(owner);
+        reg.ownerQuarantine(_one(1), 0);
+        assertEq(reg.ownerNonce(), 0, "ownerQuarantine never touches the nonce");
+
+        _approve(reg.releaseMessage(_one(0), deadline));
+        reg.release(_one(0), deadline, sig);
+        assertEq(reg.ownerNonce(), 1, "exactly one increment per valid signature");
+    }
+
+    /// QCAI #1: an attacker cannot burn the owner's nonce to invalidate a pending signed release.
+    function test_qcai1_attackerCannotInvalidatePendingRelease() public {
+        _quarantine(0);
+        bytes memory m = reg.releaseMessage(_one(0), deadline);
+        _approve(m);
+        vm.expectRevert(FleetRegistry.BadPqSignature.selector);
+        vm.prank(thief);
+        reg.release(_one(0), deadline, _filled(4627, 0x99));
+        vm.prank(relayer);
+        reg.release(_one(0), deadline, sig); // the owner's signature still works
+        assertFalse(reg.isQuarantined(ids[0]));
+    }
+
+    /// QCAI #2 (MEDIUM): window arithmetic cannot overflow (uint256 comparison, checked 0.8 math)
+    /// even with the largest windowBlocks and block numbers far beyond any real chain height.
+    function testFuzz_qcai2_windowArithmeticNoOverflow(uint32 windowBlocks_, uint64 blockNo) public {
+        windowBlocks_ = uint32(bound(windowBlocks_, 1, type(uint32).max));
+        blockNo = uint64(bound(blockNo, block.number, type(uint64).max - type(uint32).max));
+        FleetRegistry r = new FleetRegistry(owner, sentinel, 5, windowBlocks_);
+        vm.prank(owner);
+        r.enroll(_one(0));
+        vm.roll(blockNo);
+        vm.prank(sentinel);
+        r.quarantine(_one(0), 0); // must not revert with an arithmetic panic
+        (uint32 left, uint64 endsAt) = r.quarantineBudget();
+        assertEq(left, 4);
+        assertGe(endsAt, r.windowStart());
+    }
 }

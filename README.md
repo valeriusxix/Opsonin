@@ -40,8 +40,9 @@ Spike 0 proofs (key registration with proof of possession, unscoped → scoped w
 | Agent leash | Contract-level: `quarantine` is restrict-only and capped at 20 robots per 60 blocks; release, sentinel rotation and cap changes are ML-DSA-87 gated. Past the cap, the owner's service escalates (still restrict-only) |
 | Authenticated messaging | `@opsonin/envelope`: ML-DSA-87 signed command envelopes (canonical JSON, scope, expiry, nonce), ordered fail-closed verification, **stop always honoured** |
 | `pqcVerify` in a contract | `FleetRegistry.release / setSentinel / setCap` via `contracts/src/lib/QorePQC.sol` (low-level `staticcall`, exact sizes, `registered && possessionProven`, dead precompile fails closed) |
-| Foundry tests | 36 tests incl. a fuzzed restrict-only invariant, replay, cross-chain/contract, expiry, dead precompiles, missing possession proof |
+| Foundry tests | 39 tests incl. a fuzzed restrict-only invariant, replay, cross-chain/contract, expiry, dead precompiles, missing possession proof |
 | Smart-account spending rules | **Not implemented.** See limits below |
+| Two-stage QCAI audit | [docs/AUDIT.md](docs/AUDIT.md): Stage 1 85/100, every finding handled (tested or explained) |
 
 ## Architecture
 
@@ -66,7 +67,7 @@ The chain is **not** in the control loop. Robots and gateways cache the quaranti
 1. Robots are **simulated**. No physical hardware in the demo.
 2. The worm is **author-modelled**, inspired by public reports (Unitree credential flaws, BLE injection, DDS/ROS 2 unauthenticated topics). It is a probabilistic state model, not an exploit, and we ship no exploit code.
 3. On-chain quarantine is **not real-time** (~2–4 s to confirm on testnet). Safety comes from cached state and fail-safe defaults.
-4. Testnet only. QCAI audit pending at the time of writing. No production-safety claim.
+4. Testnet only. QCAI Stage 1: 85/100, 4 findings, each answered with a test or an explanation in [docs/AUDIT.md](docs/AUDIT.md). An AI audit is not a human audit; no production-safety claim.
 5. **Keys are server-side for the demo.** The sentinel's PQ key sits next to its classical key (opening a window needs a hybrid signature), so the chain-level leash only stops theft of the classical key alone. The owner key lives in a *separate* release service so a sentinel compromise does not reach it, but a production owner would sign on their own device.
 6. **Smart-account spending rules are not implemented.** The sentinel is a scoped-window EOA plus a contract-level cap. Account-abstraction spending rules (`MsgUpdateSpendingRules`, testnet only) are on the roadmap.
 7. Incident reports are written by a template from the rules engine's reason codes. No LLM decides anything (and none runs at present).
@@ -77,7 +78,7 @@ The chain is **not** in the control loop. Robots and gateways cache the quaranti
 ```bash
 pnpm install
 pnpm -r test                       # vitest: envelope 22, sim 12, sentinel 10
-(cd contracts && forge test)       # 36 Foundry tests
+(cd contracts && forge test)       # 39 Foundry tests
 pnpm --filter @opsonin/web dev     # demo at http://localhost:5173 (?mode=sim for offline)
 ```
 Chain scripts need a funded, PQ-registered account in a git-ignored `.env` (see `.env.example`, `scripts/setup/`, `scripts/spike0/`, `scripts/deploy.ts`). Secrets never enter the browser bundle.
