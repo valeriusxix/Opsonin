@@ -26,7 +26,7 @@ async function caption(title, sub = "") {
       ${s ? `<div style="font-size:15px;color:#93a3b5;margin-top:6px;line-height:1.35">${s}</div>` : ""}</div>` : "";
   }, [title, sub]);
 }
-const click = (name) => page.getByRole("button", { name }).first().click();
+const click = (name) => page.getByRole("button", { name }).first().click({ timeout: 90_000 });
 
 // 0:00 hook: unprotected world
 await page.goto(`${base}/?mode=sim&speed=3`, { waitUntil: "networkidle" });

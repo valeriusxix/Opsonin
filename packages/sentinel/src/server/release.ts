@@ -98,12 +98,21 @@ export class ReleaseService {
     });
   }
 
-  startAutoHeal(everyMs = 90_000) {
+  /**
+   * Keep the shared demo fleet alive: release robots that have stayed quarantined for `minAgeMs`.
+   * The delay leaves every visitor time to try the stolen key and the PQ release themselves.
+   */
+  startAutoHeal(everyMs = 30_000, minAgeMs = 180_000) {
+    const firstSeen = new Map<number, number>();
     setInterval(async () => {
       try {
         const all = [...Array(this.cfg.robots).keys()];
-        const q = await this.quarantinedOnly(all);
-        if (q.length) await this.release(q.slice(0, 20), "auto-heal");
+        const q = new Set(await this.quarantinedOnly(all));
+        const now = Date.now();
+        for (const i of [...firstSeen.keys()]) if (!q.has(i)) firstSeen.delete(i);
+        for (const i of q) if (!firstSeen.has(i)) firstSeen.set(i, now);
+        const due = [...q].filter((i) => now - firstSeen.get(i)! >= minAgeMs).slice(0, 20);
+        if (due.length) await this.release(due, "auto-heal");
       } catch (e) {
         console.error("auto-heal failed:", String(e).slice(0, 200));
       }
