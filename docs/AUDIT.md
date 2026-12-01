@@ -15,9 +15,20 @@ Report: [`audit/stage1-2026-12-01.png`](audit/stage1-2026-12-01.png). **Score 85
 
 Because no Stage 1 finding required a code change, the deployed contract `0x5a69a9e6e5577ee42dd74d9f8a00714319d11f78` is unchanged and the Stage 2 input is the same flattened file.
 
-## Stage 2
+## Stage 2: 1 Dec 2026, 19:37 (UTC+1)
 
-Pending: same input, same setting. Report will be saved as `audit/stage2-<date>`.
+Report: [`audit/stage2-2026-12-01.png`](audit/stage2-2026-12-01.png). Same input and setting. **Score 85/100, risk MEDIUM, 4 findings**: three repeat Stage 1 and one is new.
+
+The cited line numbers do not match the flattened file (line 63 is the `Robot` struct, 94 an `error` declaration, 154 the `continue` in the quarantine loop), so each finding was checked against the code it describes, not the line it cites.
+
+| # | Severity | Finding | Response | Evidence |
+|---|---|---|---|---|
+| 1 | High | Owner nonce increment (repeat of Stage 1 #1) | Unchanged: the nonce moves only after a successful `pqcVerify`; a failed check reverts the transaction | `test_qcai1_nonceOnlyIncrementsOnValidSignature`, `test_qcai1_attackerCannotInvalidatePendingRelease` |
+| 2 | Medium | Window start overflow (repeat of Stage 1 #2) | Unchanged: `uint256` comparison, checked arithmetic | `testFuzz_qcai2_windowArithmeticNoOverflow` |
+| 3 | Low | **New:** "Inconsistent nonce usage in events": `Released`, `SentinelRotated` and `CapChanged` emit `ownerNonce - 1` | **By design; no change.** The event records the nonce *the consumed signature was made over* (the pre-increment value). An indexer can therefore match every event to exactly one signed message (`releaseMessage(ids, deadline)` at that nonce). Emitting the post-increment value would point at the *next*, not-yet-signed message | `test_qcai2s3_eventsCarryTheSignedNonce` (first release emits 0, second 1, rotation 2; `ownerNonce` ends at 3) |
+| 4 | Info | No ERC interface (repeat) | Not applicable | n/a |
+
+**Outcome:** every Stage 1 finding is handled (proven by tests or explained), and the only new Stage 2 item is a documented design choice, now locked by a test. No finding required a contract change, so the deployment `0x5a69a9e6e5577ee42dd74d9f8a00714319d11f78` is the audited code. Total: 40 Foundry tests.
 
 ## Post-quantum design (why "Quantum readiness: not scored")
 

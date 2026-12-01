@@ -334,6 +334,30 @@ contract FleetRegistryTest is Test {
         assertFalse(reg.isQuarantined(ids[0]));
     }
 
+    /// QCAI Stage 2 #3 (LOW): events carry the nonce the consumed signature was made over
+    /// (the pre-increment value), so each event maps to exactly one signed message.
+    function test_qcai2s3_eventsCarryTheSignedNonce() public {
+        _quarantine(0);
+        _quarantine(1);
+        uint64 e = reg.epoch() + 1;
+        _approve(reg.releaseMessage(_one(0), deadline)); // signed over ownerNonce == 0
+        vm.expectEmit(true, false, false, true, address(reg));
+        emit FleetRegistry.Released(ids[0], e, 0);
+        reg.release(_one(0), deadline, sig);
+
+        _approve(reg.releaseMessage(_one(1), deadline)); // signed over ownerNonce == 1
+        vm.expectEmit(true, false, false, true, address(reg));
+        emit FleetRegistry.Released(ids[1], e + 1, 1);
+        reg.release(_one(1), deadline, sig);
+
+        address fresh = makeAddr("fresh");
+        _approve(reg.rotateMessage(fresh, deadline)); // signed over ownerNonce == 2
+        vm.expectEmit(true, true, false, true, address(reg));
+        emit FleetRegistry.SentinelRotated(sentinel, fresh, 2);
+        reg.setSentinel(fresh, deadline, sig);
+        assertEq(reg.ownerNonce(), 3);
+    }
+
     /// QCAI #2 (MEDIUM): window arithmetic cannot overflow (uint256 comparison, checked 0.8 math)
     /// even with the largest windowBlocks and block numbers far beyond any real chain height.
     function testFuzz_qcai2_windowArithmeticNoOverflow(uint32 windowBlocks_, uint64 blockNo) public {
