@@ -39,7 +39,10 @@ export const DEFAULT_RULES: RulesConfig = {
 
 export type Proposal = { robot: number; score: number; hits: Partial<Record<Rule, number>>; t: number };
 
-type RobotState = { score: number; lastT: number; hits: Partial<Record<Rule, number>>; armed: boolean; n: number; mean: number; m2: number };
+type RobotState = { score: number; lastT: number; recent: Array<[number, Rule]>; armed: boolean; n: number; mean: number; m2: number };
+
+/** Incident reports cite only rule hits from this many seconds before the decision. */
+const REPORT_WINDOW_SEC = 30;
 
 export class RulesEngine {
   private robots = new Map<number, RobotState>();
@@ -47,7 +50,7 @@ export class RulesEngine {
 
   private get(robot: number, t: number): RobotState {
     let r = this.robots.get(robot);
-    if (!r) this.robots.set(robot, (r = { score: 0, lastT: t, hits: {}, armed: true, n: 0, mean: 0, m2: 0 }));
+    if (!r) this.robots.set(robot, (r = { score: 0, lastT: t, recent: [], armed: true, n: 0, mean: 0, m2: 0 }));
     return r;
   }
 
@@ -57,9 +60,18 @@ export class RulesEngine {
     r.lastT = t;
   }
 
-  private hit(r: RobotState, rule: Rule) {
+  private hit(r: RobotState, rule: Rule, t: number) {
     r.score += this.cfg.weights[rule];
-    r.hits[rule] = (r.hits[rule] ?? 0) + 1;
+    r.recent.push([t, rule]);
+    const cutoff = t - REPORT_WINDOW_SEC * this.hz;
+    while (r.recent.length && r.recent[0]![0] < cutoff) r.recent.shift();
+  }
+
+  private hitsOf(r: RobotState, t: number) {
+    const cutoff = t - REPORT_WINDOW_SEC * this.hz;
+    const hits: Partial<Record<Rule, number>> = {};
+    for (const [ht, rule] of r.recent) if (ht >= cutoff) hits[rule] = (hits[rule] ?? 0) + 1;
+    return hits;
   }
 
   /** Ingest telemetry; returns robots that crossed the threshold in this batch. */
@@ -73,7 +85,7 @@ export class RulesEngine {
         // Welford running baseline; anomalous samples are NOT folded into the baseline.
         const sd = r.n > 1 ? Math.sqrt(r.m2 / (r.n - 1)) : 0;
         const z = r.n >= this.cfg.rateWarmup ? (e.value - r.mean) / Math.max(sd, 0.75) : 0;
-        if (z > this.cfg.rateZ) this.hit(r, "R4");
+        if (z > this.cfg.rateZ) this.hit(r, "R4", e.t);
         else {
           r.n++;
           const d = e.value - r.mean;
@@ -81,11 +93,11 @@ export class RulesEngine {
           r.m2 += d * (e.value - r.mean);
         }
       } else {
-        this.hit(r, e.kind);
+        this.hit(r, e.kind, e.t);
       }
       if (r.armed && r.score >= this.cfg.threshold) {
         r.armed = false;
-        out.push({ robot: e.robot, score: r.score, hits: { ...r.hits }, t: e.t });
+        out.push({ robot: e.robot, score: r.score, hits: this.hitsOf(r, e.t), t: e.t });
       }
     }
     return out;

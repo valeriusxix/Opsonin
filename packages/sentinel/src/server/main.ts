@@ -87,7 +87,9 @@ if (cfg.role === "sentinel") {
     try {
       if (req.method === "GET" && req.url === "/health") return send(res, 200, { ok: true, ...base, window: await chain.window().catch(() => null), history: svc.history.slice(0, 10) }, origin);
       if (req.method !== "POST") return send(res, 404, { error: "not found" }, origin);
-      if (!originAllowed(origin)) return send(res, 403, { error: "origin not allowed" });
+      const internal = !!cfg.internalToken && req.headers["x-internal-token"] === cfg.internalToken;
+      if (!internal && !originAllowed(origin)) return send(res, 403, { error: "origin not allowed" });
+      if (internal && req.url !== "/escalate") return send(res, 403, { error: "internal token only valid for /escalate" });
       const body = await readJson(req);
       const robots = svc.parseRobots(body.robots);
       if (!robots) return send(res, 400, { error: "robots must be 1-20 integer indices" }, origin);

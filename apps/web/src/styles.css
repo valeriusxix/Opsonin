@@ -1,0 +1,58 @@
+@import "tailwindcss";
+@import "@fontsource-variable/archivo";
+@import "@fontsource/jetbrains-mono/400.css";
+@import "@fontsource/jetbrains-mono/600.css";
+
+@theme {
+  --font-display: "Archivo Variable", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --color-ink: #07090c;
+  --color-panel: #0d1218;
+  --color-line: #1e2a36;
+  --color-mute: #93a3b5;
+  --color-fg: #e6edf3;
+  --color-cyan: #3fd7ff;
+  --color-amber: #ffb020;
+  --color-magenta: #ff4f8e;
+  --color-membrane: #7ff5d2;
+}
+
+html, body, #root { height: 100%; }
+body {
+  margin: 0;
+  background: var(--color-ink);
+  color: var(--color-fg);
+  font-family: var(--font-display);
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior: none;
+}
+canvas { touch-action: none; display: block; }
+
+.mono { font-family: var(--font-mono); }
+.btn {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 10px;
+  border: 1px solid var(--color-line);
+  background: #111821;
+  color: var(--color-fg);
+  font-weight: 600;
+  font-size: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: background .15s, border-color .15s, transform .05s;
+}
+.btn:hover { border-color: #2f4152; background: #152030; }
+.btn:active { transform: translateY(1px); }
+.btn:focus-visible { outline: 2px solid var(--color-cyan); outline-offset: 2px; }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn-primary { background: #0f2a33; border-color: #1f5566; color: #d8f6ff; }
+.btn-danger { background: #2a1019; border-color: #5a2236; color: #ffd6e4; }
+.btn-pq { background: #0e2a24; border-color: #22604f; color: #d4fff1; }
+.card { background: color-mix(in srgb, var(--color-panel) 88%, transparent); border: 1px solid var(--color-line); border-radius: 14px; }
+.label { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--color-mute); }
+.badge { font-family: var(--font-mono); font-size: 11px; padding: 2px 7px; border-radius: 999px; border: 1px solid currentColor; white-space: nowrap; }
+.scroll-thin { scrollbar-width: thin; scrollbar-color: #2a3846 transparent; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

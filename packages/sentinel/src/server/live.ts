@@ -11,7 +11,7 @@ import { Chain, robotIdOf } from "./chain.ts";
 import { writeIncident, reasonHashOf, type Incident } from "./report.ts";
 
 export type LiveEvent =
-  | { type: "batch"; id: number; by: "sentinel"; robots: number[]; status: "pending" | "confirmed" | "failed"; tx?: string; reason?: string; reasonHash: string; incidents: Incident[]; t: number }
+  | { type: "batch"; id: number; by: "sentinel" | "owner"; robots: number[]; status: "pending" | "confirmed" | "failed"; tx?: string; reason?: string; reasonHash: string; incidents: Incident[]; t: number }
   | { type: "window"; remainingTxs: string; remainingValue: string; remainingBlocks: string; allowedTargets: string[]; live: boolean; opened?: string; t: number }
   | { type: "budget"; remaining: number; cap: number; overCap: number[]; t: number }
   | { type: "chain"; status: "online" | "degraded"; detail?: string; t: number }
@@ -33,10 +33,17 @@ export class LiveFleet {
   private batchSeq = 0;
   private timer?: NodeJS.Timeout;
   lastCompromiseAt = -Infinity;
+  private readonly releaseUrl: string;
+  private readonly internalToken: string;
   chainStatus: "online" | "degraded" = "online";
   lastWindow?: LiveEvent;
 
-  constructor(private readonly chain: Chain, cfg: { robots: number; seed: number; fleetId: string }) {
+  private escalating = false;
+  private lastBudgetEmit = 0;
+
+  constructor(private readonly chain: Chain, cfg: { robots: number; seed: number; fleetId: string; releaseUrl: string; internalToken: string }) {
+    this.releaseUrl = cfg.releaseUrl;
+    this.internalToken = cfg.internalToken;
     this.world = new World({ robots: cfg.robots, seed: cfg.seed }, { immune: true });
     this.rules = new RulesEngine(undefined, this.world.cfg.hz);
     this.ids = Array.from({ length: cfg.robots }, (_, i) => robotIdOf(cfg.fleetId, i));
@@ -76,7 +83,8 @@ export class LiveFleet {
     }
     const b = this.authority.flush(this.nowSec);
     if (b) void this.submit(b.ids);
-    if (this.authority.overCap.size) this.emitBudget();
+    if (this.authority.overCap.size && Date.now() - this.lastBudgetEmit > 1000) { this.lastBudgetEmit = Date.now(); this.emitBudget(); }
+    if (this.authority.overCapWaitSec(this.nowSec) >= 4) void this.escalate();
     if (this.world.tick % (this.world.cfg.hz * 5) === 0) this.world.repairLost(60).forEach((i) => this.rules.reset(i));
   }
 
@@ -131,6 +139,36 @@ export class LiveFleet {
     } catch (e) {
       fail(`error:${String((e as Error).message ?? e).slice(0, 160)}`);
       this.degrade(String(e));
+    }
+  }
+
+  /**
+   * The sentinel cap binds: ask the owner's release service (separate host, owner key) to quarantine the rest.
+   * Restrict-only, so the owner's classical key suffices; authenticated with an internal token.
+   */
+  private async escalate() {
+    if (this.escalating || !this.releaseUrl || !this.internalToken) return;
+    const robots = this.authority.drainForOwner().filter((i) => !this.world.isolated(i)).slice(0, 20);
+    if (!robots.length) return;
+    this.escalating = true;
+    const incidents = robots.map((r) => writeIncident(this.proposals.get(r) ?? { robot: r, score: 0, hits: {}, t: this.world.tick }));
+    const reasonHash = reasonHashOf(incidents);
+    const id = ++this.batchSeq;
+    this.world.markPending(robots);
+    this.emit({ type: "batch", id, by: "owner", robots, status: "pending", reasonHash, incidents, t: this.nowSec });
+    try {
+      const res = await fetch(this.releaseUrl + "/escalate", { method: "POST", headers: { "content-type": "application/json", "x-internal-token": this.internalToken }, body: JSON.stringify({ robots }) });
+      const j = (await res.json()) as { ok?: boolean; tx?: string; reason?: string };
+      if (j.ok && j.tx) {
+        this.world.quarantine(robots);
+        this.emit({ type: "batch", id, by: "owner", robots, status: "confirmed", tx: j.tx, reasonHash, incidents, t: this.nowSec });
+      } else throw new Error(j.reason ?? "escalation refused");
+    } catch (e) {
+      this.world.revertPending(robots);
+      robots.forEach((r) => this.rules.reset(r));
+      this.emit({ type: "batch", id, by: "owner", robots, status: "failed", reason: String((e as Error).message ?? e).slice(0, 120), reasonHash, incidents, t: this.nowSec });
+    } finally {
+      this.escalating = false;
     }
   }
 

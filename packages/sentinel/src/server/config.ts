@@ -36,6 +36,8 @@ export function loadConfig() {
     /** Release service URL the sentinel advertises to browsers (public, not secret). */
     releaseUrl: env("RELEASE_URL", ""),
     anthropicKey: process.env.ANTHROPIC_API_KEY || "",
+    /** Shared secret for sentinel -> release-service escalation calls (server to server). */
+    internalToken: process.env.INTERNAL_TOKEN || "",
   } as const;
 }
 export type Config = ReturnType<typeof loadConfig>;
