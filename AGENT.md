@@ -310,3 +310,15 @@ The sentinel account is a smart account with a **spending-rule cap** (rubric lin
 5. Every tx hash shown in the UI or README must be real and from `qorechain-diana`.
 6. Commit small, commit often. Keep `main` deployable from Friday on.
 7. If a decision is blocked or a fallback in §4 triggers, state it in the PR/commit and in `docs/CHAIN_NOTES.md`, then proceed with the fallback.
+---
+
+## 11. Build status (updated 1 Dec 2026)
+
+- **Spike 0: PASS** (25 Nov), no fallback. Evidence in `docs/CHAIN_NOTES.md`.
+- **Deployed:** `FleetRegistry` `0x5a69a9e6e5577ee42dd74d9f8a00714319d11f78` (300 robots enrolled). Railway project `opsonin`: `sentinel` (SENTINEL key only), `release` (OWNER key only, separate host), `web` (static demo, https://web-production-168263c2.up.railway.app). CORS locked to the web origin; sentinel → release escalation uses an internal token.
+- **Hosting decision:** the demo is served from Railway (static Node server, CSP), not Vercel/Netlify/Pages, to keep one account and one deploy path.
+- **Cut (per §7 order):** LLM incident reports (template instead, hash anchored as `reasonHash`), 300-robot browser mode, WebGPU, side-by-side A/B (toggle instead). Kept: membrane shader, A/B toggle, live chain mode.
+- **Not implemented:** smart-account spending rules (`MsgUpdateSpendingRules`). Stated in README limits. Scoped window + contract cap cover tx / value / duration / target / rate limits.
+- **Added beyond spec:** `ownerQuarantine` (restrict-only escalation past the cap), automatic escalation from the sentinel through the release service, auto-heal of the shared demo fleet every 90 s, labelled `?speed=` for the simulation.
+- **Rules tuning:** R4 warmup 20 samples, z > 4 → zero false positives on fleet noise; default demo seed 1.
+- **Open hand tasks:** QCAI two-stage audit (dashboard login), `AI_USAGE.md` approval, optional voice-over for the video, portal submission.

@@ -71,7 +71,7 @@ D = `https://docs.qorechain.io`. Last updated: 25 Nov 2026.
 
 - Testnet only (prop 18), disabled on mainnet. `MsgUpdateSpendingRules{daily_limit, per_tx_limit, allowed_denoms, allowed_evm_calls, denom_limits}`, `MsgRegisterAuthenticator` (possession proof from v3.2.8), `MsgExecuteEVM` / `MsgExecuteCosmos`. SDK: `abstractaccount`, `fetchSpendingRules`, `validateSpendingRules`. [DOCS] D/developer-guide/account-abstraction · [SDK]
 - `MsgExecuteEVM` executions **do not need or consume an EVM window**; an agent cannot open/renew the owner's window. A refused `MsgExecuteEVM` returns code 0 with `success=false` and burns the nonce: check event `abstractaccount_execution_failed`. Linked keys expire ≤ 30 days. [DOCS] · [FEST]
-- **[OPEN]** exact msg shapes for our sentinel; decide after Spike 0 whether the sentinel runs (a) as an EOA in a scoped window, (b) as an authenticator on an abstract account with `allowed_evm_calls=[FleetRegistry.quarantine]`, or both (preferred: both, to show both rubric lines).
+- **Decided 1 Dec:** the sentinel runs as an EOA in a scoped window only. The abstract-account path (authenticator with `allowed_evm_calls=[FleetRegistry.quarantine]`) is not implemented in v0.1 and is on the roadmap.
 
 ## Event / rules ([FEST], build.qorechain.io/rules, /prizes, /start, /faq)
 
