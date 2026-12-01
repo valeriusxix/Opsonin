@@ -14,7 +14,7 @@ D = `https://docs.qorechain.io`. Last updated: 25 Nov 2026.
 | EVM WS | `wss://evm-ws-testnet.qore.host` (testnet only; mainnet has none) | [SDK] |
 | Consensus RPC | `https://rpc-testnet.qore.host` (CometBFT 0.38.26) | [LIVE] `/status` |
 | REST (LCD) | `https://api-testnet.qore.host` | [LIVE] |
-| Explorer | `https://explore.qore.network` (toggle Testnet). Tx URL path format **[OPEN]**. No source verification | [DOCS] D/appendix/networks |
+| Explorer | `https://explore.qore.network` (toggle Testnet). Tx page `/tx/<hash>` is a real route (unknown routes return 404) [LIVE 1 Dec]. No source verification | [DOCS] D/appendix/networks |
 | Faucet | dashboard.qorechain.io/faucet, sign-in, **100 QOR / 24 h per account and per address**, accepts `qor1…` only. No programmatic faucet (SDK `faucetUrl` undefined) | [DOCS] D/dashboard/faucet · [SDK] |
 | Token | QOR; `uqor` 6 decimals on Cosmos; EVM 18 decimals (`aqor`), 1 uqor = 10^12 wei | [SDK] coin · [DOCS] D/appendix/networks |
 | Gas price (25 Nov) | `eth_gasPrice` = 112.5 gwei; SDK `DEFAULT_GAS_PRICE` 0.15uqor, floor 0.1 | [LIVE] · [SDK] |
