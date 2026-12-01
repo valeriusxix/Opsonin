@@ -7,7 +7,7 @@ export function membraneMaterial() {
     depthWrite: false,
     blending: THREE.AdditiveBlending,
     toneMapped: false,
-    uniforms: { uTime: { value: 0 }, uColor: { value: new THREE.Color("#7ff5d2") } },
+    uniforms: { uTime: { value: 0 }, uColor: { value: new THREE.Color("#cdefff") } },
     vertexShader: /* glsl */ `
       attribute float aPending;
       attribute float aPhase;

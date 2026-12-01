@@ -7,16 +7,17 @@ import { membraneMaterial } from "./shaders.ts";
 
 const MAX = 300;
 const MAX_PARTICLES = 360;
+// Brand palette: chrome/white healthy, ember infection (the only warm colour), ice membrane.
 const C = {
-  healthy: new THREE.Color("#3fd7ff").multiplyScalar(1.6),
-  dormant: new THREE.Color("#ffb020").multiplyScalar(1.4),
-  active: new THREE.Color("#ff3d81"),
-  pending: new THREE.Color("#c8fff0").multiplyScalar(2.2),
-  quarantined: new THREE.Color("#7ff5d2").multiplyScalar(0.9),
-  lost: new THREE.Color("#3a3f47"),
-  bodyHealthy: new THREE.Color("#3a4c5e"),
-  bodyLost: new THREE.Color("#1c1f24"),
-  antibody: new THREE.Color("#c8fff0").multiplyScalar(3),
+  healthy: new THREE.Color("#eef2f7").multiplyScalar(1.15),
+  dormant: new THREE.Color("#ffb26b").multiplyScalar(1.2),
+  active: new THREE.Color("#ff6a2b"),
+  pending: new THREE.Color("#cdefff").multiplyScalar(2.4),
+  quarantined: new THREE.Color("#cdefff").multiplyScalar(0.85),
+  lost: new THREE.Color("#2a2d31"),
+  bodyHealthy: new THREE.Color("#b9bec6"),
+  bodyLost: new THREE.Color("#26282c"),
+  antibody: new THREE.Color("#e6f7ff").multiplyScalar(3),
 };
 
 export function Fleet({ tower, reduced }: { tower: THREE.Vector3; reduced: boolean }) {
@@ -47,7 +48,7 @@ export function Fleet({ tower, reduced }: { tower: THREE.Vector3; reduced: boole
   }, []);
 
   const mats = useMemo(() => ({
-    body: new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.55, metalness: 0.6 }),
+    body: new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.22, metalness: 0.95, envMapIntensity: 1.2 }),
     glow: new THREE.MeshBasicMaterial({ color: "#ffffff", toneMapped: false }),
     pulse: new THREE.MeshBasicMaterial({ color: "#ffffff", toneMapped: false, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }),
     shell: membraneMaterial(),
@@ -97,7 +98,7 @@ export function Fleet({ tower, reduced }: { tower: THREE.Vector3; reduced: boole
       else if (s === ST.Quarantined) c.copy(C.quarantined);
       else c.copy(C.lost);
       ring.current.setColorAt(i, c);
-      lens.current.setColorAt(i, s === ST.Active ? C.active : s === ST.Lost ? C.lost : C.healthy);
+      lens.current.setColorAt(i, s === ST.Active ? C.active : s === ST.Lost ? C.lost : s >= ST.Pending ? C.quarantined : C.healthy);
 
       // membrane shell closes over pending / quarantined robots
       if (s === ST.Pending || s === ST.Quarantined) {

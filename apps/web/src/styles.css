@@ -1,58 +1,115 @@
 @import "tailwindcss";
-@import "@fontsource-variable/archivo";
+@import "@fontsource-variable/orbitron";
+@import "@fontsource/chakra-petch/400.css";
+@import "@fontsource/chakra-petch/500.css";
+@import "@fontsource/chakra-petch/600.css";
 @import "@fontsource/jetbrains-mono/400.css";
-@import "@fontsource/jetbrains-mono/600.css";
 
+/* Opsonin brand: monochrome chrome-on-void, two signal colours.
+   ember = infection (the only warm colour), ice = immune membrane. */
 @theme {
-  --font-display: "Archivo Variable", system-ui, sans-serif;
+  --font-display: "Orbitron Variable", "Orbitron", system-ui, sans-serif;
+  --font-body: "Chakra Petch", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
-  --color-ink: #07090c;
-  --color-panel: #0d1218;
-  --color-line: #1e2a36;
-  --color-mute: #93a3b5;
-  --color-fg: #e6edf3;
-  --color-cyan: #3fd7ff;
-  --color-amber: #ffb020;
-  --color-magenta: #ff4f8e;
-  --color-membrane: #7ff5d2;
+  --color-void: #000000;
+  --color-graphite: #0b0c0e;
+  --color-glass: rgb(40 42 46 / 0.58);
+  --color-line: #1b1d20;
+  --color-rule: #2a2d31;
+  --color-mute: #8e949c;
+  --color-fg: #f3f4f6;
+  --color-chrome: #c8cdd4;
+  --color-ember: #ff6a2b;
+  --color-smolder: #ffb26b;
+  --color-ice: #cdefff;
 }
 
 html, body, #root { height: 100%; }
 body {
   margin: 0;
-  background: var(--color-ink);
+  background: var(--color-void);
   color: var(--color-fg);
-  font-family: var(--font-display);
+  font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
   overscroll-behavior: none;
 }
 canvas { touch-action: none; display: block; }
 
+.display { font-family: var(--font-display); text-transform: uppercase; letter-spacing: .04em; }
 .mono { font-family: var(--font-mono); }
-.btn {
-  min-height: 44px;
-  padding: 0 14px;
+.label { font-family: var(--font-display); font-size: 10px; font-weight: 500; letter-spacing: .22em; text-transform: uppercase; color: var(--color-mute); }
+
+/* The structural grid from the reference, drawn over the scene. */
+.grid-overlay {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / .055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / .055) 1px, transparent 1px);
+  background-size: 160px 160px;
+  background-position: -1px -1px;
+}
+@media (max-width: 767px) { .grid-overlay { background-size: 96px 96px; } }
+
+/* Glass card (the reference's floating product card). */
+.glass {
+  background: var(--color-glass);
+  border: 1px solid rgb(255 255 255 / .07);
   border-radius: 10px;
-  border: 1px solid var(--color-line);
-  background: #111821;
-  color: var(--color-fg);
-  font-weight: 600;
-  font-size: 14px;
+  backdrop-filter: blur(14px) saturate(110%);
+  -webkit-backdrop-filter: blur(14px) saturate(110%);
+}
+
+/* Pill buttons with the chamfered top-right corner. */
+.pill {
+  --cut: 14px;
+  position: relative;
+  min-height: 46px;
+  padding: 0 22px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  transition: background .15s, border-color .15s, transform .05s;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: .02em;
+  border-radius: 999px 6px 999px 999px;
+  clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%);
+  transition: transform .06s, filter .15s, background .15s;
+  isolation: isolate;
+  white-space: nowrap;
 }
-.btn:hover { border-color: #2f4152; background: #152030; }
-.btn:active { transform: translateY(1px); }
-.btn:focus-visible { outline: 2px solid var(--color-cyan); outline-offset: 2px; }
-.btn:disabled { opacity: .45; cursor: not-allowed; }
-.btn-primary { background: #0f2a33; border-color: #1f5566; color: #d8f6ff; }
-.btn-danger { background: #2a1019; border-color: #5a2236; color: #ffd6e4; }
-.btn-pq { background: #0e2a24; border-color: #22604f; color: #d4fff1; }
-.card { background: color-mix(in srgb, var(--color-panel) 88%, transparent); border: 1px solid var(--color-line); border-radius: 14px; }
-.label { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--color-mute); }
-.badge { font-family: var(--font-mono); font-size: 11px; padding: 2px 7px; border-radius: 999px; border: 1px solid currentColor; white-space: nowrap; }
-.scroll-thin { scrollbar-width: thin; scrollbar-color: #2a3846 transparent; }
+.pill:active { transform: translateY(1px); }
+.pill:focus-visible { outline: none; filter: drop-shadow(0 0 0 2px var(--color-ice)) drop-shadow(0 0 6px rgb(205 239 255 / .6)); }
+.pill:disabled { opacity: .38; cursor: not-allowed; }
+.pill-solid { background: var(--color-fg); color: #000; }
+.pill-solid:hover:not(:disabled) { background: #fff; filter: drop-shadow(0 0 14px rgb(255 255 255 / .35)); }
+.pill-ember { background: var(--color-ember); color: #000; }
+.pill-ember:hover:not(:disabled) { filter: drop-shadow(0 0 14px rgb(255 106 43 / .5)); }
+/* outline: a light shell with a void core inset by 1px, both clipped to the same chamfer */
+.pill-line { background: rgb(255 255 255 / .75); color: var(--color-fg); }
+.pill-line::before {
+  content: ""; position: absolute; inset: 1px; z-index: -1;
+  background: #050506;
+  border-radius: inherit;
+  clip-path: polygon(0 0, calc(100% - var(--cut) + .5px) 0, 100% calc(var(--cut) - .5px), 100% 100%, 0 100%);
+}
+.pill-line:hover:not(:disabled)::before { background: #141518; }
+.pill-ice { background: var(--color-ice); }
+.pill-ice::before { background: #041014; }
+.pill-ice { color: var(--color-ice); }
+.pill-sm { min-height: 34px; padding: 0 14px; font-size: 12.5px; --cut: 10px; }
+
+.tag {
+  font-family: var(--font-display);
+  font-size: 9.5px; letter-spacing: .16em; text-transform: uppercase;
+  padding: 3px 8px; border: 1px solid currentColor; border-radius: 999px 3px 999px 999px; white-space: nowrap;
+}
+
+.scroll-thin { scrollbar-width: thin; scrollbar-color: #2a2d31 transparent; }
+.hairline { border-top: 1px solid rgb(255 255 255 / .07); }
+
+@keyframes breathe { 0%, 100% { opacity: .55 } 50% { opacity: 1 } }
+.live-dot { width: 7px; height: 7px; border-radius: 99px; background: var(--color-ice); box-shadow: 0 0 10px var(--color-ice); animation: breathe 2.4s ease-in-out infinite; }
+.ember-dot { background: var(--color-ember); box-shadow: 0 0 10px var(--color-ember); }
+
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
