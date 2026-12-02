@@ -85,7 +85,7 @@ export class LiveFleet {
     if (b) void this.submit(b.ids);
     if (this.authority.overCap.size && Date.now() - this.lastBudgetEmit > 1000) { this.lastBudgetEmit = Date.now(); this.emitBudget(); }
     if (this.authority.overCapWaitSec(this.nowSec) >= 4) void this.escalate();
-    if (this.world.tick % (this.world.cfg.hz * 5) === 0) this.world.repairLost(60).forEach((i) => this.rules.reset(i));
+    if (this.world.tick % (this.world.cfg.hz * 5) === 0) for (const i of this.world.repairLost(60)) this.rules.reset(i);
   }
 
   private emitBudget() {
@@ -106,6 +106,12 @@ export class LiveFleet {
     return i;
   }
 
+  quarantinedCount() {
+    let n = 0;
+    for (let i = 0; i < this.world.n; i++) if (this.world.isolated(i)) n++;
+    return n;
+  }
+
   infectedCount() {
     let n = 0;
     for (let i = 0; i < this.world.n; i++) if (this.world.infected(i)) n++;
@@ -121,7 +127,7 @@ export class LiveFleet {
     this.emitBudget();
     const fail = (reason: string, tx?: string) => {
       this.world.revertPending(robots);
-      robots.forEach((r) => this.rules.reset(r));
+      for (const r of robots) this.rules.reset(r);
       this.emit({ type: "batch", id, by: "sentinel", robots, status: "failed", reason, ...(tx ? { tx } : {}), reasonHash, incidents, t: this.nowSec });
     };
     try {
@@ -165,7 +171,7 @@ export class LiveFleet {
       } else throw new Error(j.reason ?? "escalation refused");
     } catch (e) {
       this.world.revertPending(robots);
-      robots.forEach((r) => this.rules.reset(r));
+      for (const r of robots) this.rules.reset(r);
       this.emit({ type: "batch", id, by: "owner", robots, status: "failed", reason: String((e as Error).message ?? e).slice(0, 120), reasonHash, incidents, t: this.nowSec });
     } finally {
       this.escalating = false;
@@ -204,6 +210,7 @@ export class LiveFleet {
       yaw: Buffer.from(w.yaw.buffer, w.yaw.byteOffset, w.yaw.byteLength).toString("base64"),
       state: Buffer.from(w.state).toString("base64"),
       counts: w.counts(),
+      outbreak: w.outbreak(),
     };
   }
 }

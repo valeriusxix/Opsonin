@@ -50,7 +50,10 @@ export class RulesEngine {
 
   private get(robot: number, t: number): RobotState {
     let r = this.robots.get(robot);
-    if (!r) this.robots.set(robot, (r = { score: 0, lastT: t, recent: [], armed: true, n: 0, mean: 0, m2: 0 }));
+    if (!r) {
+      r = { score: 0, lastT: t, recent: [], armed: true, n: 0, mean: 0, m2: 0 };
+      this.robots.set(robot, r);
+    }
     return r;
   }
 

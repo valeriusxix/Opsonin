@@ -14,6 +14,9 @@ import { ReleaseService } from "./release.ts";
 const cfg = loadConfig();
 const chain = await Chain.create(cfg);
 const started = new Date().toISOString();
+/** Shared live fleet: minimum gap between outbreaks (any visitor), and the quarantine backlog that blocks a new one. */
+const COMPROMISE_GAP_MS = 45_000;
+const MAX_QUARANTINED_FOR_NEW = 15;
 
 function originAllowed(origin: string | undefined) {
   if (cfg.allowedOrigins.includes("*")) return true;
@@ -61,8 +64,12 @@ if (cfg.role === "sentinel") {
       if (m?.type !== "compromise") return;
       const now = Date.now();
       if (now - (perConn.get(ws) ?? 0) < 20_000) return ws.send(JSON.stringify({ type: "refused", reason: "slow down: one compromise per 20 s per viewer" }));
-      if (now - fleet.lastCompromiseAt < 10_000) return ws.send(JSON.stringify({ type: "refused", reason: "an outbreak was just started; wait a few seconds" }));
-      if (fleet.infectedCount() >= 8) return ws.send(JSON.stringify({ type: "refused", reason: "outbreak in progress" }));
+      // The live fleet is shared by every visitor: one outbreak at a time, fleet-wide, so concurrent
+      // visitors do not stack outbreaks past the sentinel cap and push the whole fleet into quarantine.
+      const wait = Math.ceil((COMPROMISE_GAP_MS - (now - fleet.lastCompromiseAt)) / 1000);
+      if (wait > 0) return ws.send(JSON.stringify({ type: "refused", reason: `Another visitor just started an outbreak on the shared live fleet. Try again in ${wait} s, or use Simulation.` }));
+      if (fleet.infectedCount() > 0) return ws.send(JSON.stringify({ type: "refused", reason: "An outbreak is still being contained on the shared live fleet. Watch it, or use Simulation." }));
+      if (fleet.quarantinedCount() > MAX_QUARANTINED_FOR_NEW) return ws.send(JSON.stringify({ type: "refused", reason: `${fleet.quarantinedCount()} robots are still quarantined. Release them (ML-DSA-87), or wait for the owner's auto-heal.` }));
       perConn.set(ws, now);
       fleet.compromise(typeof m.robot === "number" ? m.robot : undefined);
     });

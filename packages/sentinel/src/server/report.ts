@@ -12,7 +12,7 @@ export const robotLabel = (i: number) => `R-${String(i).padStart(3, "0")}`;
 export function writeIncident(p: Proposal): Incident {
   const hits = Object.entries(p.hits).sort((a, b) => b[1]! - a[1]!) as Array<[Rule, number]>;
   const top = hits.slice(0, 2).map(([r, n]) => `${r} ${RULE_TEXT[r]}${n > 1 ? ` (x${n})` : ""}`).join("; ");
-  const text = `${robotLabel(p.robot)} isolated: ${top}. Risk score ${p.score.toFixed(1)} crossed the quarantine threshold; motion commands now refused fleet-wide, stop still honoured.`;
+  const text = `${robotLabel(p.robot)} isolated: ${top}. Risk score ${p.score.toFixed(1)} crossed the quarantine threshold; this robot now refuses motion commands, stop still honoured.`;
   return { robot: p.robot, label: robotLabel(p.robot), score: Number(p.score.toFixed(2)), hits: p.hits, text };
 }
 
