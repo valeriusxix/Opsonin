@@ -93,7 +93,7 @@ ML-DSA-87 envelope signature: 4627 bytes, public key 2592 bytes
 - `contracts/`: `FleetRegistry.sol` (195 lines) and `QorePQC.sol`, Foundry tests
 - `packages/envelope`: PQ command envelopes · `packages/sim`: deterministic fleet + worm model · `packages/sentinel`: rules engine, authority budget, Railway services
 - `apps/web`: the demo (`public/replay/live.json` is the recorded live session used by Replay) · `scripts/`: deploy, account setup, Spike 0, envelope demo, spending-rules spike, replay recorder
-- `docs/`: [CHAIN_NOTES](docs/CHAIN_NOTES.md) (every chain fact we rely on, with its source), [THREAT_MODEL](docs/THREAT_MODEL.md), [AUDIT](docs/AUDIT.md), [ROADMAP](docs/ROADMAP.md), [DEMO_SCRIPT](docs/DEMO_SCRIPT.md)
+- `docs/`: [CHAIN_NOTES](docs/CHAIN_NOTES.md) (every chain fact we rely on, with its source), [THREAT_MODEL](docs/THREAT_MODEL.md), [AUDIT](docs/AUDIT.md), [ROADMAP](docs/ROADMAP.md), [DEMO_SCRIPT](docs/DEMO_SCRIPT.md) · how AI was used to build it: [AI_USAGE](AI_USAGE.md)
 
 The chain is **not** in the control loop. Robots and gateways cache the quarantine set and decide locally; quarantine is applied optimistically on submit and reconciled on confirmation, and the live world re-syncs from `fleetState` every 8 s.
 

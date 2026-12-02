@@ -71,7 +71,7 @@ export const DEFAULTS: Config = {
   attestSec: 3,
 };
 
-/** Telemetry the gateways/sentinel can observe. Rule codes match AGENT.md §5.3. */
+/** Telemetry the gateways/sentinel can observe. Rule codes match RULE_TEXT in packages/sentinel/src/rules.ts. */
 export type Telemetry =
   | { t: number; robot: number; kind: "rate"; value: number }
   | { t: number; robot: number; kind: "R1" | "R2" | "R3" | "R6" | "R7" }
