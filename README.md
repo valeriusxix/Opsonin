@@ -3,7 +3,7 @@
 **An immune system for robot fleets, on QoreChain.**
 *A stolen key can only stop robots. Only a post-quantum key can bring them back.*
 
-**Live demo: https://opsonin.up.railway.app** (phone and desktop) · Track: **Post-Quantum AI Agents** · Testnet: `qorechain-diana` · License: Apache-2.0
+**Live demo: https://opsonin.up.railway.app** (phone and desktop) · **Demo video (1:48): https://youtu.be/5H4SB-RCBis** · Track: **Post-Quantum AI Agents** · Testnet: `qorechain-diana` · License: Apache-2.0
 
 ![Opsonin: the fleet immune system demo](docs/featured.png)
 
