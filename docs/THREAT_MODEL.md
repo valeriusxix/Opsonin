@@ -23,6 +23,7 @@
 |---|---|---|
 | Steals the **owner's classical key** (e.g. a future quantum break of secp256k1, or a leak) | quarantine robots (DoS by stopping them) | release, rotate the sentinel, raise the cap: the contract requires the ML-DSA-87 key the chain holds for the owner (`registered && possessionProven`). Demonstrated live (`BadPqSignature`) |
 | Steals the **sentinel's classical key** | call `quarantine` until the open window or the cap runs out | open/extend a window (needs the hybrid PQ signature), call any other contract (window `allowed_targets`), release anything, exceed 20 robots / 60 blocks |
+| Steals the sentinel's **linked agent key** (account-abstraction lane, spike 2 Dec) | call `FleetRegistry.quarantine` as the sentinel, still under the contract cap, until the 24 h session expires or the sentinel revokes it | call anything else (refused: not in `allowed_evm_calls`), move more than 1 uqor (refused: spending limit), extend its own session or rules (owner-signed only) |
 | Fully compromises the **sentinel server** (both its keys) | keep quarantining within the cap, reopen windows | release, rotate itself, touch the owner key (separate service). Owner rotates the sentinel with a PQ signature |
 | Forges or replays **command envelopes** | nothing: signature, issuer, scope, time, nonce, quarantine and freshness are checked in that order, fail closed | |
 | Replays a **signed release** | nothing: `ownerNonce` increments, message binds chain id, contract and deadline | |
