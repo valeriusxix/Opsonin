@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { useStore } from "./store.ts";
 import { boot } from "./data.ts";
-import { TopBar, MobileModeSwitch, Hero, Pitch, Actions, CardStack, About, Toast } from "./hud/Hud.tsx";
+import { TopBar, MobileModeSwitch, StatusPill, Hero, Pitch, Actions, CardStack, About, Toast } from "./hud/Hud.tsx";
 import { LogoMark } from "./hud/Logo.tsx";
 
 const Scene = lazy(() => import("./scene/Scene.tsx"));
@@ -51,7 +51,7 @@ function MobileSheet() {
   return (
     <section className="glass fixed inset-x-2 bottom-2 z-20 flex flex-col !rounded-[18px] transition-[height] duration-200"
       style={{ height: h, marginBottom: "env(safe-area-inset-bottom)" }} aria-label="Fleet control panel">
-      <button className="flex min-h-[44px] w-full flex-col items-center justify-center" onClick={() => set({ sheet: next })} aria-label={`Panel ${sheet}; tap to show ${next}`}>
+      <button type="button" className="flex min-h-[44px] w-full flex-col items-center justify-center" onClick={() => set({ sheet: next })} aria-label={`Panel ${sheet}; tap to show ${next}`}>
         <span className="h-1 w-10 rounded-full bg-rule" />
         <span className="mono mt-1.5 text-[11px] text-mute">
           <span className="text-fg">● {counts?.healthy ?? "–"}</span> · <span className="text-ember">▲ {counts?.infected ?? "–"}</span> · <span className="text-ice">⬡ {counts?.quarantined ?? "–"}</span> · ✕ {counts?.lost ?? "–"}
@@ -76,8 +76,9 @@ export default function App() {
       {mobile ? (
         <>
           <header className="absolute inset-x-0 top-0 z-10 px-4 pt-3" style={{ paddingTop: "max(12px, env(safe-area-inset-top))" }}>
-            <div className="flex items-center justify-between"><LogoMark size={30} /><MobileModeSwitch /></div>
-            <div className="mt-3"><Hero compact /></div>
+            <div className="flex items-center justify-between gap-2"><LogoMark size={30} /><MobileModeSwitch /></div>
+            <div className="mt-2 flex justify-center"><StatusPill /></div>
+            <div className="mt-2"><Hero compact /></div>
           </header>
           <MobileSheet />
         </>

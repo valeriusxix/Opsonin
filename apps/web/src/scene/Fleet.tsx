@@ -188,6 +188,7 @@ export function Fleet({ tower, reduced }: { tower: THREE.Vector3; reduced: boole
 
   return (
     <group>
+      {/* biome-ignore lint/a11y/noStaticElementInteractions: three.js mesh, not a DOM element; the HUD is the accessible path */}
       <instancedMesh ref={body} args={[geo.b, mats.body, MAX]} onClick={onPick} frustumCulled={false} />
       <instancedMesh ref={ring} args={[geo.r, mats.glow, MAX]} frustumCulled={false} />
       <instancedMesh ref={lens} args={[geo.l, mats.glow, MAX]} frustumCulled={false} />

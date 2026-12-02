@@ -198,7 +198,7 @@ export default function Scene() {
         <div className="absolute inset-0 grid place-items-center bg-black/80 p-6 text-center">
           <div>
             <p className="mb-4 text-sm text-chrome">The graphics context was lost (common on phones under memory pressure).</p>
-            <button className="pill pill-solid" onClick={() => location.reload()}>Reload the 3D view</button>
+            <button type="button" className="pill pill-solid" onClick={() => location.reload()}>Reload the 3D view</button>
           </div>
         </div>
       )}

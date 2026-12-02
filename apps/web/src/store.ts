@@ -51,10 +51,11 @@ export type TxEntry = {
   note?: string;
   at: number;
 };
+export type Outbreak = { sec: number; contained: boolean } | null;
 export type WindowState = { remainingTxs: string; remainingValue: string; remainingBlocks: string; allowedTargets: string[]; live: boolean; opened?: string };
 
 type Store = {
-  mode: "live" | "sim";
+  mode: "live" | "sim" | "replay";
   view: "immune" | "unprotected";
   conn: "connecting" | "online" | "offline";
   chain: "online" | "degraded" | "n/a";
@@ -63,6 +64,9 @@ type Store = {
   registry: string;
   sentinelAddr: string;
   counts: Counts | null;
+  outbreak: Outbreak;
+  /** Offline replay: when the recording was made (ISO). */
+  replayAt: string | null;
   history: { immune: number[]; unprotected: number[] };
   incidents: Incident[];
   txs: TxEntry[];
@@ -92,6 +96,8 @@ export const useStore = create<Store>((set, get) => ({
   registry: "",
   sentinelAddr: "",
   counts: null,
+  outbreak: null,
+  replayAt: null,
   history: { immune: [], unprotected: [] },
   incidents: [],
   txs: [],

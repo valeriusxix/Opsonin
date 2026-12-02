@@ -5,7 +5,7 @@
  *   unprotected -> no immune response
  * The worm is a probabilistic model (no exploit code). Nothing here touches the chain.
  */
-import { World } from "@opsonin/sim";
+import { World, Rng } from "@opsonin/sim";
 import { OfflineSentinel } from "@opsonin/sentinel";
 
 type In =
@@ -17,9 +17,12 @@ type In =
 let immune: World, unprotected: World, sentinel: OfflineSentinel;
 let timer: ReturnType<typeof setInterval> | undefined;
 let paused = false;
+/** Patient-zero picker, seeded from the world seed so a reload replays the same outbreak. */
+let pick: Rng;
 
 function start(seed: number, robots: number, speed = 1) {
   immune = new World({ seed, robots }, { immune: true });
+  pick = new Rng(seed ^ 0x9e3779b9);
   unprotected = new World({ seed, robots }, { immune: false });
   sentinel = new OfflineSentinel(immune, {
     submitDelaySec: 1.2,
@@ -46,8 +49,8 @@ function start(seed: number, robots: number, speed = 1) {
     // 20 Hz frames for both worlds (60 robots: ~1.5 KB per message)
     postMessage({
       type: "frame",
-      immune: { pos: immune.pos.slice(), yaw: immune.yaw.slice(), state: immune.state.slice(), counts: immune.counts() },
-      unprotected: { pos: unprotected.pos.slice(), yaw: unprotected.yaw.slice(), state: unprotected.state.slice(), counts: unprotected.counts() },
+      immune: { pos: immune.pos.slice(), yaw: immune.yaw.slice(), state: immune.state.slice(), counts: immune.counts(), outbreak: immune.outbreak() },
+      unprotected: { pos: unprotected.pos.slice(), yaw: unprotected.yaw.slice(), state: unprotected.state.slice(), counts: unprotected.counts(), outbreak: unprotected.outbreak() },
       sample: k % 10 < speed,
     });
   }, 1000 / immune.cfg.hz);
@@ -62,7 +65,7 @@ self.onmessage = (ev: MessageEvent<In>) => {
     let i = m.robot;
     if (i === undefined || immune.state[i] !== 0 || unprotected.state[i] !== 0) {
       const ok = [...Array(immune.n).keys()].filter((k) => immune.state[k] === 0 && unprotected.state[k] === 0);
-      i = ok.length ? ok[Math.floor(Math.random() * ok.length)] : undefined;
+      i = ok.length ? ok[pick.int(ok.length)] : undefined;
     }
     if (i === undefined) return postMessage({ type: "refused", reason: "no healthy robot left to compromise" });
     immune.compromise(i);
@@ -70,7 +73,7 @@ self.onmessage = (ev: MessageEvent<In>) => {
     postMessage({ type: "compromised", robot: i });
   } else if (m.type === "release") {
     immune.release(m.robots);
-    m.robots.forEach((r) => sentinel.rules.reset(r));
+    for (const r of m.robots) sentinel.rules.reset(r);
     postMessage({ type: "released", robots: m.robots });
   }
 };

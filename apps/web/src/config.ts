@@ -3,10 +3,16 @@ export const SENTINEL_WS = import.meta.env.VITE_SENTINEL_WS ?? "wss://sentinel-p
 export const RELEASE_URL_DEFAULT = import.meta.env.VITE_RELEASE_URL ?? "https://release-production-b3c0fdb0.up.railway.app";
 export const EXPLORER = "https://explore.qore.network";
 export const REGISTRY = "0x5a69a9e6e5577ee42dd74d9f8a00714319d11f78";
+/** Recording of the live stream (real, confirmed txs) used by Offline replay. */
+export const REPLAY_URL = "/replay/live.json";
 export const REPO_URL = "https://github.com/valeriusxix/Opsonin";
 
-export const txUrl = (hash: string) => `${EXPLORER}/tx/${hash}`;
-export const short = (h: string, n = 6) => (h.length > 2 * n + 2 ? `${h.slice(0, n + 2)}…${h.slice(-n)}` : h);
+/** The explorer opens on Mainnet by default; `?network=testnet` lands directly on qorechain-diana. */
+export const txUrl = (hash: string) => `${EXPLORER}/tx/${hash}?network=testnet`;
+export const addressUrl = (addr: string) => `${EXPLORER}/address/${addr}?network=testnet`;
+/** Hybrid-signed tx that set the sentinel account's spending rule and linked its agent key (scripts/spike-spending-rules.ts). */
+export const SPENDING_RULE_TX_URL = txUrl("4970565F00E3C4468259D25FBB0736EE7E13D36A78430047EA5EB0B8AC0361AF");
+export const short =(h: string, n = 6) => (h.length > 2 * n + 2 ? `${h.slice(0, n + 2)}…${h.slice(-n)}` : h);
 export const robotLabel = (i: number) => `R-${String(i).padStart(3, "0")}`;
 
 /** State codes shared with @opsonin/sim. */
