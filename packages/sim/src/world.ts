@@ -108,7 +108,8 @@ export class World {
   constructor(cfg: Partial<Config> = {}, opts: { immune: boolean } = { immune: true }) {
     this.cfg = { ...DEFAULTS, ...cfg };
     this.immune = opts.immune;
-    const n = (this.n = this.cfg.robots);
+    const n = this.cfg.robots;
+    this.n = n;
     this.rng = new Rng(this.cfg.seed);
     this.pos = new Float32Array(n * 2);
     this.yaw = new Float32Array(n);
@@ -218,7 +219,8 @@ export class World {
     this.set(i, S.Incubating);
     this.gen[i] = gen;
     this.everInfected++;
-    if (this.firstInfectionTick < 0) this.firstInfectionTick = this.tick;
+    // A new infection after a contained outbreak starts a new outbreak (the live fleet runs for days).
+    if (this.firstInfectionTick < 0 || this.containedTick >= 0) this.firstInfectionTick = this.tick;
     this.containedTick = -1;
   }
 
@@ -342,6 +344,13 @@ export class World {
   /** Seconds from first infection until no robot is infected (all isolated or lost), or null. */
   get timeToContainment(): number | null {
     return this.containedTick < 0 || this.firstInfectionTick < 0 ? null : (this.containedTick - this.firstInfectionTick) / this.cfg.hz;
+  }
+
+  /** HUD view of the current (or last) outbreak: seconds elapsed, and whether it is contained. */
+  outbreak(): { sec: number; contained: boolean } | null {
+    if (this.firstInfectionTick < 0) return null;
+    const end = this.containedTick >= 0 ? this.containedTick : this.tick;
+    return { sec: (end - this.firstInfectionTick) / this.cfg.hz, contained: this.containedTick >= 0 };
   }
 
   counts() {

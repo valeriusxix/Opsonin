@@ -84,6 +84,22 @@ describe("World mechanics", () => {
     expect(w.state[4]).toBe(S.Healthy);
     expect(w.gen[4]).toBe(-1);
   });
+  it("outbreak timer: measures each outbreak separately and stops at containment", () => {
+    const w = new World({ seed: 5 });
+    expect(w.outbreak()).toBeNull();
+    w.compromise(2);
+    for (let t = 0; t < 40; t++) { w.step(); w.drainTelemetry(); }
+    expect(w.outbreak()).toEqual({ sec: 2, contained: false });
+    w.quarantine([...Array(w.n).keys()].filter((i) => w.infected(i)));
+    for (let t = 0; t < 40; t++) { w.step(); w.drainTelemetry(); }
+    const first = w.outbreak()!;
+    expect(first.contained).toBe(true);
+    expect(w.timeToContainment).toBe(first.sec);
+    // a later, separate outbreak restarts the clock instead of extending the first one
+    w.compromise([...Array(w.n).keys()].find((i) => w.state[i] === S.Healthy)!);
+    for (let t = 0; t < 20; t++) { w.step(); w.drainTelemetry(); }
+    expect(w.outbreak()).toEqual({ sec: 1, contained: false });
+  });
   it("unprotected world ignores quarantine", () => {
     const w = new World({ seed: 5 }, { immune: false });
     w.quarantine([1]);
