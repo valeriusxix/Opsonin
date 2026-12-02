@@ -5,18 +5,23 @@
   "type": "module",
   "license": "Apache-2.0",
   "scripts": {
-    "typecheck": "tsc --noEmit -p ."
+    "typecheck": "tsc --noEmit -p .",
+    "envelope-demo": "tsx envelope-demo.ts",
+    "record-replay": "tsx record-replay.ts"
   },
   "dependencies": {
     "@cosmjs/stargate": "^0.39.0",
     "@qorechain/evm": "0.14.0",
     "@qorechain/sdk": "0.14.0",
     "dotenv": "^18.0.10",
-    "viem": "^2.58.6"
+    "viem": "^2.58.6",
+    "@opsonin/envelope": "workspace:*",
+    "ws": "^8.23.1"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",
     "tsx": "^4.23.15",
-    "typescript": "^7.0.2"
+    "typescript": "^7.0.2",
+    "@types/ws": "^8.18.2"
   }
 }

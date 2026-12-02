@@ -1,0 +1,30 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "files": {
+    "includes": [
+      "packages/**/*.ts",
+      "apps/web/src/**/*.{ts,tsx}",
+      "apps/web/server.mjs",
+      "apps/web/e2e/**/*.mjs",
+      "scripts/**/*.ts",
+      "!**/node_modules",
+      "!**/dist"
+    ]
+  },
+  "formatter": { "enabled": false },
+  "assist": { "enabled": false },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "preset": "recommended",
+      "style": {
+        "noNonNullAssertion": "off",
+        "useTemplate": "off",
+        "useExponentiationOperator": "off",
+        "useImportType": "off"
+      },
+      "suspicious": { "noExplicitAny": "off" },
+      "complexity": { "useLiteralKeys": "off" }
+    }
+  }
+}

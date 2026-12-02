@@ -32,6 +32,8 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: lint (biome)
+        run: pnpm lint
       - run: pnpm -r --if-present typecheck
       - run: pnpm -r --if-present test
       - run: pnpm -r --if-present build
@@ -48,3 +50,5 @@ jobs:
       - uses: foundry-rs/foundry-toolchain@v1
       - run: |
           if [ -f foundry.toml ]; then forge build --sizes && forge test -vv; else echo "no contracts yet"; fi
+      - name: forge lint (report only; the deployed, audited source is not reformatted)
+        run: forge lint src || true

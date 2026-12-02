@@ -47,7 +47,8 @@ export function fee(gas: number): StdFee {
 
 let transport: StargateClient | undefined;
 export async function getTransport() {
-  return (transport ??= await StargateClient.connect(chain.rpc));
+  if (!transport) transport = await StargateClient.connect(chain.rpc);
+  return transport;
 }
 
 export type TxOut = { transactionHash: string; code: number; height?: number; gasUsed?: bigint; rawLog?: string };
